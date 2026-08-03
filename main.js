@@ -20,7 +20,7 @@ const margin = {
     top: 45,
     right: 55,
     bottom: 65,
-    left: 90
+    left: 145
 };
 const innerWidth = width - margin.left - margin.right;
 const innerHeight = height - margin.top - margin.bottom;
@@ -36,12 +36,16 @@ const yS = d3
     .scaleLinear()
     .range([innerHeight, 0]);
 const formatNumber = d3.format(",.0f");
-const formatBillions = value => `${(value / 1_000_000_000).toFixed(2)}B`;
-const formatMillions = value => `${(value / 1_000_000).toFixed(2)}M`;
-const formatChange = value => {
+function formatBillions(value){
+    return `${(value / 1_000_000_000).toFixed(2)}B`;
+}
+function formatMillions(value){
+    return `${(value / 1_000_000).toFixed(2)}M`;
+}
+function formatChange(value){
     const normalizedValue = Math.abs(value) < 0.05 ? 0 : value;
     return `${normalizedValue > 0 ? "+" : ""}${normalizedValue.toFixed(1)}%`;
-};
+}
 const state = {
     scene: 1,
     metric: "passengers",
@@ -50,202 +54,159 @@ const state = {
 };
 let worldData = [];
 let countryData = [];
-d3.csv("./data/air.csv", row => ({
-    countryName: row.country_name,
-    countryCode: row.country_code,
-    region: row.region,
-    incomeGroup: row.income_group,
-    year: Number(row.year),
-    passengers: row.passengers === "" ? null : Number(row.passengers),
-    departures: row.departures === "" ? null : Number(row.departures)
-}))
-    .then(data => {
+d3.csv("./data/air.csv")
+    .then(function(data){
+        for(let i = 0; i < data.length; i += 1){
+            const row = data[i];
+            data[i] = {
+                countryName: row.country_name,
+                countryCode: row.country_code,
+                region: row.region,
+                incomeGroup: row.income_group,
+                year: Number(row.year),
+                passengers: row.passengers === "" ? null : Number(row.passengers),
+                departures: row.departures === "" ? null : Number(row.departures)
+            };
+        }
         worldData = data
-            .filter(row =>
-                row.countryCode === "WLD" &&
-                row.year >= 2000 &&
-                row.year <= 2023 
-            )
-            .sort((a, b) => a.year - b.year);
+            .filter(function(row){
+                return row.countryCode === "WLD" && row.year >= 2000 && row.year <= 2023;
+            })
+            .sort(function(a, b){return a.year - b.year;});
         countryData = data
-            .filter(row =>
-                row.countryCode !== "WLD" &&
-                row.year >= 2019 &&
-                row.year <= 2023
-            )
-            .sort((a, b) => a.year - b.year);
-        initializeExploreControls();    
+            .filter(function(row){
+                return row.countryCode !== "WLD" && row.year >= 2019 && row.year <= 2023;
+            })
+            .sort(function(a, b){return a.year - b.year;});
+        initializeExploreControls();
         renderScene();
     });
-previousButton.on("click", () => {
-    if (state.scene > 1) {
+previousButton.on("click", function(){
+    if(state.scene > 1){
         state.scene -= 1;
         renderScene();
     }
 });
-nextButton.on("click", () => {
-    if (state.scene < 3) {
+nextButton.on("click", function(){
+    if(state.scene < 3){
         state.scene += 1;
         renderScene();
     }
 });
-d3.selectAll(".metric-button").on(
-    "click",
-    function () {
+d3.selectAll(".metric-button").on("click", function(){
         state.metric = this.dataset.metric;
-        d3.selectAll(".metric-button")
-            .classed("active", false);
-        d3.select(this)
-            .classed("active", true);
-        if (state.scene >= 2) { renderScene();}
-        if (state.scene === 3) {updateCountryOptions();}
-    }
-);
-function renderScene() {
+        d3.selectAll(".metric-button").classed("active", false);
+        d3.select(this).classed("active", true);
+        if(state.scene >= 2){renderScene();}
+        if(state.scene === 3){updateCountryOptions();}
+    });
+function renderScene(){
     plot.selectAll("*").interrupt();
     plot.selectAll("*").remove();
     tooltip
         .style("display", "none")
         .attr("aria-hidden", "true");
     statusMessage.style("display", "none");
-    if (state.scene === 1) {
+    if(state.scene === 1){
         sceneLabel.text("SCENE 1 OF 3");
-        sceneTitle.text(
-            "Decades of Rapid Expansion"
-        );
-        sceneDescription.text(
-            "Before the COVID-19 pandemic, global aviation had nearly two decades of passenger growth."
-        );
+        sceneTitle.text("Decades of Rapid Expansion");
+        sceneDescription.text("Before the COVID-19 pandemic, global aviation had nearly two decades of passenger growth.");
         progress.text("1 / 3");
         previousButton.property("disabled", true);
-        nextButton.text(
-            "Next: Compare the Shocks"
-        );
+        nextButton.text("Next: Compare the Shocks");
         metricControls.property("hidden", true);
         eventLegend.property("hidden", true);
         exploreControls.property("hidden", true);
         nextButton.property("disabled", false);
-        interactionText.text(
-            "Hover over any data point to see its exact passenger total."
-        );
+        interactionText.text("Hover over any data point to see its exact passenger total.");
         renderScene1();
     }
-
-    if (state.scene === 2) {
+    if(state.scene === 2){
         sceneLabel.text("SCENE 2 OF 3");
-        sceneTitle.text(
-            "A Pause, Then an Historic Collapse"
-        );
-        sceneDescription.text(
-            "The 2008 financial crisis briefly interrupted growth, but the 2020 pandemic produced an unprecedented collapse."
-        );
+        sceneTitle.text("A Pause, Then an Historic Collapse");
+        sceneDescription.text("The 2008 financial crisis briefly interrupted growth, but the 2020 pandemic produced an unprecedented collapse.");
         progress.text("2 / 3");
         previousButton.property("disabled", false);
-        nextButton.text(
-            "Next: Explore Recovery"
-        );
+        nextButton.text("Next: Explore Recovery");
         metricControls.property("hidden", false);
         exploreControls.property("hidden", true);
         nextButton.property("disabled", false);
-        d3.selectAll(".metric-button")
-            .classed("active", function () {
-                return (
-                    this.dataset.metric === state.metric
-                );
-            });
+        d3.selectAll(".metric-button").classed("active", function(){return this.dataset.metric === state.metric;});
         eventLegend.property("hidden", false);
-        interactionText.text(
-            "Click an indicator button to change the measure. Hover over any data point to see its exact value."
-        );
+        interactionText.text("Click an indicator button to change the measure. Hover over any data point to see its exact value.");
         renderScene2();
     }
-    if (state.scene === 3) {
-    sceneLabel.text("SCENE 3 OF 3");
-    sceneTitle.text(
-        "An Uneven Recovery Across Countries"
-    );
-    sceneDescription.text(
-        "Global totals approached pre-pandemic levels by 2023, but recovery differed sharply across countries."
-    );
-    progress.text("3 / 3");
-    previousButton.property("disabled", false);
-    nextButton
-        .property("disabled", true)
-        .text("End of Story");
-    metricControls.property("hidden", false);
-    exploreControls.property("hidden", false);
-    eventLegend.property("hidden", true);
-    interactionText.text(
-        "Click an indicator, region, or country control to update the chart. Hover over a point to see its exact value and recovery index."
-    );
-    d3.selectAll(".metric-button")
-        .classed("active", function () {
-            return this.dataset.metric === state.metric;
-        });
-    renderScene3();
+    if(state.scene === 3){
+        sceneLabel.text("SCENE 3 OF 3");
+        sceneTitle.text("An Uneven Recovery Across Countries");
+        sceneDescription.text("Global totals approached pre-pandemic levels by 2023, but recovery differed sharply across countries.");
+        progress.text("3 / 3");
+        previousButton.property("disabled", false);
+        nextButton.property("disabled", true).text("End of Story");
+        metricControls.property("hidden", false);
+        exploreControls.property("hidden", false);
+        eventLegend.property("hidden", true);
+        interactionText.text("Click an indicator, region, or country control to update the chart. Hover over a point to see its exact value and recovery index.");
+        d3.selectAll(".metric-button").classed("active", function(){return this.dataset.metric === state.metric;});
+        renderScene3();
+    }
 }
-}
-function renderScene1() {
+function renderScene1(){
     const sceneData = worldData
-        .filter(row =>
-            row.year >= 2000 &&
-            row.year <= 2019 &&
-            row.passengers !== null
-        )
-        .sort((a, b) => a.year - b.year);
-    drawAxes(sceneData,"passengers", 2019);
-    drawSeries( sceneData, "passengers");
+        .filter(function(row){return row.year >= 2000 && row.year <= 2019 && row.passengers !== null;})
+        .sort(function(a, b){return a.year - b.year;});
+    drawAxes(sceneData, "passengers", 2019);
+    drawSeries(sceneData, "passengers");
     const first = sceneData[0];
     const last = sceneData[sceneData.length - 1];
-    const growthRate =((last.passengers / first.passengers) - 1) * 100;
+    const growthRate = ((last.passengers / first.passengers) - 1) * 100;
     addCallout({
         point: last,
         metric: "passengers",
         labelYear: 2008,
-        labelValue:
-            last.passengers * 1.09,
-        title:
-            `Passenger volume grew ${growthRate.toFixed(0)}%`,
+        labelValue: last.passengers * 1.09,
+        title: `Passenger volume grew ${growthRate.toFixed(0)}%`,
         detail: "from 2000 to 2019.",
         color: "#d95f0e"
     });
 }
-function renderScene2() {
+function renderScene2(){
     const metric = state.metric;
-    const sceneData = worldData.filter(row =>row[metric] !== null).sort((a, b)=> a.year - b.year);
-    drawAxes( sceneData, metric,2023);
-    drawSeries(sceneData,metric);
-    const point2007 = sceneData.find(row => row.year === 2007);
-    const point2008 = sceneData.find(row => row.year === 2008);
-    const point2019 = sceneData.find(row => row.year === 2019);
-    const point2020 = sceneData.find( row => row.year === 2020);
-    const point2023 =sceneData.find(row => row.year === 2023);
-    const change2008 =((point2008[metric] /point2007[metric]) - 1) * 100;
-    const change2020 =((point2020[metric] /point2019[metric]) - 1) * 100;
-    const recovery2023 =(point2023[metric] /point2019[metric]) * 100;
-    const maximumValue = d3.max(sceneData, row => row[metric]);
-    const shockLine = d3.line().x(row => xS(row.year)).y(row => yS(row[metric]));
+    const sceneData = worldData.filter(function(row){return row[metric] !== null;}).sort(function(a, b){return a.year - b.year;});
+    drawAxes(sceneData, metric, 2023);
+    drawSeries(sceneData, metric);
+    const point2007 = sceneData.find(function(row){return row.year === 2007;});
+    const point2008 = sceneData.find(function(row){return row.year === 2008;});
+    const point2019 = sceneData.find(function(row){return row.year === 2019;});
+    const point2020 = sceneData.find(function(row){return row.year === 2020;});
+    const point2023 = sceneData.find(function(row){return row.year === 2023;});
+    const change2008 = ((point2008[metric] / point2007[metric]) - 1) * 100;
+    const change2020 = ((point2020[metric] / point2019[metric]) - 1) * 100;
+    const recovery2023 = (point2023[metric] / point2019[metric]) * 100;
+    const maximumValue = d3.max(sceneData, function(row){return row[metric];});
     plot
-        .append("path")
-        .datum([point2019, point2020])
+        .append("line")
         .attr("class", "shock-line")
-        .attr("d", shockLine);
+        .attr("x1", xS(point2019.year))
+        .attr("y1", yS(point2019[metric]))
+        .attr("x2", xS(point2020.year))
+        .attr("y2", yS(point2020[metric]));
     addCallout({
         point: point2008,
         metric,
         labelYear: 2002.5,
         labelValue: metric === "departures" ? maximumValue * 0.84 : maximumValue * 0.72,
         title: "2008: growth nearly paused",
-        detail:`2007-2008 change: ${formatChange(change2008)}`,
+        detail: `2007-2008 change: ${formatChange(change2008)}`,
         color: "var(--pause)"
     });
     addCallout({
         point: point2020,
         metric,
-        labelYear: 2013,
-        labelValue:maximumValue * 0.55,
-        title:`2020 collapse: ${formatChange(change2020)}`,
-        detail:"The largest annual shock in this period.",
+        labelYear: 2012,
+        labelValue: maximumValue * 0.55,
+        title: `2020 collapse: ${formatChange(change2020)}`,
+        detail: "The largest annual shock in this period.",
         color: "var(--shock)"
     });
     addCallout({
@@ -254,169 +215,98 @@ function renderScene2() {
         labelYear: 2016,
         labelValue: maximumValue * 1.10,
         title: `2023 reached ${recovery2023.toFixed(1)}% of 2019`,
-        detail:"Global recovery approached the pre-pandemic level.",
+        detail: "Global recovery approached the pre-pandemic level.",
         color: "var(--recovery)"
     });
 }
-function drawAxes(data,metric, endYear){
-    xS.domain([2000, endYear]);
-    yS.domain([0,d3.max(data, row => row[metric]) * 1.12]);
-    const yT =
-        endYear === 2019
-            ? [
-                2000,
-                2004,
-                2008,
-                2012,
-                2016,
-                2019
-            ]
-            : [
-                2000,
-                2004,
-                2008,
-                2012,
-                2016,
-                2020,
-                2023
-            ];
-    const yF =metric === "passengers" ? formatBillions : formatMillions;
-    plot
-        .append("g")
-        .attr("class", "grid")
-        .call(
-            d3
-                .axisLeft(yS)
-                .ticks(6)
-                .tickSize(-innerWidth)
-                .tickFormat(() => "")
-        );
+function drawAxes(data, metric, endYear){
+    xS
+        .domain([2000, endYear])
+        .range([10, innerWidth - 10]);
+
+    yS.domain([0, d3.max(data, function(row){return row[metric];}) * 1.12]);
     plot
         .append("g")
         .attr("class", "axis")
-        .attr( "transform", `translate(0,${innerHeight})`)
-        .call(
-            d3
-                .axisBottom(xS)
-                .tickValues(yT)
-                .tickFormat(d3.format("d"))
-        );
+        .attr("transform", "translate(0," + innerHeight + ")")
+        .call(d3.axisBottom(xS));
     plot
         .append("g")
         .attr("class", "axis")
-        .call(
-            d3
-                .axisLeft(yS)
-                .ticks(6)
-                .tickFormat(yF)
-        );
+        .call(d3.axisLeft(yS));
     plot
         .append("text")
         .attr("class", "axis-label")
         .attr("x", innerWidth / 2)
-        .attr( "y",innerHeight + 52)
-        .attr( "text-anchor","middle")
+        .attr("y", innerHeight + 52)
+        .attr("text-anchor", "middle")
         .text("Year");
     plot
         .append("text")
         .attr("class", "axis-label")
         .attr("transform", "rotate(-90)")
         .attr("x", -innerHeight / 2)
-        .attr("y", -68)
-        .attr( "text-anchor", "middle")
-        .text( metric === "passengers"? "Passengers carried" : "Registered carrier departures");
+        .attr("y", -120)
+        .attr("text-anchor", "middle")
+        .text(metric === "passengers" ? "Passengers carried" : "Registered carrier departures");
 }
-function drawSeries(data,metric){
-    const area = d3
-        .area()
-        .x(row => xS(row.year))
-        .y0(innerHeight)
-        .y1(row =>
-            yS(row[metric])
-        )
-        .curve(d3.curveMonotoneX);
+function drawSeries(data, metric){
+    const lineGenerator = d3.line()
+        .x(function(row){return xS(row.year);})
+        .y(function(row){return yS(row[metric]);});
     plot
         .append("path")
         .datum(data)
-        .attr("class","passenger-area")
-        .attr("d", area);
-    const line = d3
-        .line()
-        .x(row => xS(row.year))
-        .y(row => yS(row[metric]))
-        .curve(d3.curveMonotoneX);
-    const linePath = plot
-        .append("path")
-        .datum(data)
-        .attr( "class", "passenger-line")
-        .attr("d", line);
-    const totalLength =
-        linePath
-            .node()
-            .getTotalLength();
-    linePath
-        .attr("stroke-dasharray",`${totalLength} ${totalLength}`)
-        .attr("stroke-dashoffset", totalLength)
-        .transition()
-        .duration(900)
-        .ease(d3.easeCubicOut)
-        .attr("stroke-dashoffset",0);
-    plot
+        .attr("class", "passenger-line")
+        .attr("d", lineGenerator);
+    const points = plot
         .selectAll(".data-point")
-        .data(data)
-        .join("circle")
-        .attr("class","data-point")
-        .attr( "cx", row => xS(row.year))
-        .attr( "cy", row => yS(row[metric]))
-        .attr("r", 4)
+        .data(data);
+    const newPoints = points
+        .enter()
+        .append("circle")
+        .attr("class", "data-point")
+        .attr("r", 5);
+    const allPoints = newPoints.merge(points);
+    allPoints
+        .attr("cx", function(row){
+            return xS(row.year);
+        })
         .on(
             "mouseenter",
-            function (event, row) {
-                d3.select(this)
-                    .attr("r", 7);
+            function(event, row){
+                d3.select(this).attr("r", 8).style("fill", "#d95f0e").style("stroke", "#d95f0e");
                 const bounds = chartWrap.node().getBoundingClientRect();
-                const metricLabel = metric === "passengers"? "passengers" : "departures";
-                const compactValue =
-                    metric === "passengers"
-                        ? formatBillions(
-                            row[metric]
-                        )
-                        : formatMillions(
-                            row[metric]
-                        );
+                const metricLabel = metric === "passengers" ? "passengers" : "departures";
+                const compactValue = metric === "passengers" ? formatBillions(row[metric]) : formatMillions(row[metric]);
                 tooltip
-                    .html(`
-                        <strong>${row.year}</strong><br>
-                        ${formatNumber(row[metric])} ${metricLabel}<br>
-                        ${compactValue}
-                    `)
-                    .style("display","block")
-                    .style("left",`${event.clientX - bounds.left + 14}px`)
-                    .style( "top",`${event.clientY - bounds.top - 24}px`)
-                    .attr("aria-hidden","false");
+                    .html("<strong>" + row.year + "</strong><br>" + formatNumber(row[metric]) + " " + metricLabel + "<br>" + compactValue)
+                    .style("display", "block")
+                    .style("left", event.clientX - bounds.left + 14 + "px")
+                    .style("top", event.clientY - bounds.top - 24 + "px")
+                    .attr("aria-hidden", "false");
             }
         )
         .on(
             "mousemove",
-            function (event) {
-                const bounds =
-                    chartWrap
-                        .node()
-                        .getBoundingClientRect();
-                tooltip.style("left",`${event.clientX - bounds.left + 14}px`);
-                tooltip.style("top",`${event.clientY - bounds.top - 24}px`);
+            function(event){
+                const bounds = chartWrap.node().getBoundingClientRect();
+                tooltip
+                    .style("left", event.clientX - bounds.left + 14 + "px")
+                    .style("top", event.clientY - bounds.top - 24 + "px");
             }
         )
         .on(
             "mouseleave",
-            function () {
-                d3.select(this)
-                    .attr("r", 4);
+            function(){
+                d3.select(this).attr("r", 5).style("fill", null).style("stroke", null);
                 tooltip
-                    .style("display","none")
+                    .style("display", "none")
                     .attr("aria-hidden", "true");
             }
         );
+    allPoints.attr("cy", function(row){return yS(row[metric]);});
+    points.exit().remove();
 }
 function addCallout({
     point,
@@ -427,7 +317,7 @@ function addCallout({
     detail,
     color
 }){
-    const textX =xS(labelYear);
+    const textX = xS(labelYear);
     const textY = yS(labelValue);
     const pointX = xS(point.year);
     const pointY = yS(point[metric]);
@@ -444,149 +334,159 @@ function addCallout({
         .attr("r", 7);
     annotation
         .append("text")
-        .attr( "class", "annotation-title")
+        .attr("class", "annotation-title")
         .style("fill", color)
         .attr("x", textX)
         .attr("y", textY)
         .text(title);
     annotation
         .append("text")
-        .attr( "class","annotation-detail")
+        .attr("class", "annotation-detail")
         .attr("x", textX)
         .attr("y", textY + 22)
         .text(detail);
 }
-function initializeExploreControls() {
-    const regions = Array.from(new Set(
-                countryData
-                    .map(row => row.region)
-                    .filter(region => region !== "")
-            )
-        )
-        .sort(d3.ascending);
-    regionSelect
+function initializeExploreControls(){
+    const regionSeen = {};
+    const regions = [];
+    for(let i = 0; i < countryData.length; i += 1){
+        const region = countryData[i].region;
+        if(region !== "" && regionSeen[region] !== true){
+            regionSeen[region] = true;
+            regions.push(region);
+        }
+    }
+    regions.sort();
+    const regionValues = ["All"].concat(regions);
+    const regionOptions = regionSelect
         .selectAll("option")
-        .data(["All", ...regions])
-        .join("option")
-        .attr("value", region => region)
-        .text(region => region === "All" ? "All regions" : region);
+        .data(regionValues);
+    const newRegionOptions = regionOptions
+        .enter()
+        .append("option");
+    newRegionOptions
+        .merge(regionOptions)
+        .attr("value", function(region){return region;})
+        .text(function(region){return region === "All" ? "All regions" : region;});
+    regionOptions.exit().remove();
     regionSelect.property("value", state.region);
-    regionSelect.on("change", event => {
+    regionSelect.on("change", function(event){
         state.region = event.target.value;
         updateCountryOptions();
-        if (state.scene === 3) {renderScene();}
+        if(state.scene === 3){
+            renderScene();
+        }
     });
-    countrySelect.on("change", event => {
+    countrySelect.on("change", function(event){
         state.country = event.target.value;
-        if (state.scene === 3) {renderScene();}
+        if(state.scene === 3){
+            renderScene();
+        }
     });
     updateCountryOptions();
 }
-function updateCountryOptions() {
-    const filteredRows = countryData.filter(row => state.region === "All" || row.region === state.region);
-    const countries = d3
-        .groups(filteredRows, row => row.countryCode)
-        .filter(([, rows]) => {
-            const baseline = rows.find( row => row.year === 2019 && row[state.metric] !== null );
-            const laterValue = rows.find( row => row.year > 2019 && row[state.metric] !== null);
-            return baseline && laterValue;
-        })
-        .map(([countryCode, rows]) => ({countryCode, countryName: rows[0].countryName}))
-        .sort((a, b) => d3.ascending(a.countryName, b.countryName));
-    const selectedStillExists = countries.some(country => country.countryCode === state.country);
-    if (!selectedStillExists && countries.length > 0) {
+function updateCountryOptions(){
+    const filteredRows = countryData.filter(function(row){return state.region === "All" || row.region === state.region;});
+    const groupedRows = {};
+    for(let i = 0; i < filteredRows.length; i += 1){
+        const row = filteredRows[i];
+        const code = row.countryCode;
+        if(!groupedRows[code]){
+            groupedRows[code] = [];
+        }
+        groupedRows[code].push(row);
+    }
+    const countries = [];
+    for(const countryCode in groupedRows){
+        const rows = groupedRows[countryCode];
+        let hasBaseline = false;
+        let hasLaterValue = false;
+        for(let rowIndex = 0; rowIndex < rows.length; rowIndex += 1){
+            const currentRow = rows[rowIndex];
+            if(currentRow.year === 2019 && currentRow[state.metric] !== null){
+                hasBaseline = true;
+            }
+            if(currentRow.year > 2019 && currentRow[state.metric] !== null){
+                hasLaterValue = true;
+            }
+        }
+        if(hasBaseline && hasLaterValue){
+            countries.push({
+                countryCode: countryCode,
+                countryName: rows[0].countryName
+            });
+        }
+    }
+    countries.sort(function(a, b){
+        if(a.countryName < b.countryName){
+            return -1;
+        }
+        if(a.countryName > b.countryName){
+            return 1;
+        }
+        return 0;
+    });
+    let selectedStillExists = false;
+    for(let countryIndex = 0; countryIndex < countries.length; countryIndex += 1){
+        if(countries[countryIndex].countryCode === state.country){
+            selectedStillExists = true;
+        }
+    }
+    if(!selectedStillExists && countries.length > 0){
         state.country = countries[0].countryCode;
     }
-    countrySelect
+    const countryOptions = countrySelect
         .selectAll("option")
-        .data(countries, country => country.countryCode)
-        .join("option")
-        .attr("value",country => country.countryCode)
-        .text(country => country.countryName);
-    countrySelect.property("value",state.country);
+        .data(countries, function(country){return country.countryCode;});
+    const newCountryOptions = countryOptions
+        .enter()
+        .append("option");
+    newCountryOptions
+        .merge(countryOptions)
+        .attr("value", function(country){return country.countryCode;})
+        .text(function(country){return country.countryName;});
+    countryOptions.exit().remove();
+    countrySelect.property("value", state.country);
 }
-function normalizeRecovery(data, metric) {
-    const baseline = data.find(
-        row =>
-            row.year === 2019 &&
-            row[metric] !== null
-    );
-    if (!baseline) { return [];}
+function normalizeRecovery(data, metric){
+    const baseline = data.find(function(row){return row.year === 2019 && row[metric] !== null;});
+    if(!baseline){return [];}
     return data
-        .filter(row =>
-            row.year >= 2019 &&
-            row.year <= 2023 &&
-            row[metric] !== null
-        )
-        .map(row => ({...row, recoveryIndex:(row[metric] / baseline[metric]) * 100 }));
+        .filter(function(row){return row.year >= 2019 && row.year <= 2023 && row[metric] !== null;})
+        .map(function(row){return {...row, recoveryIndex: (row[metric] / baseline[metric]) * 100};});
 }
-function renderScene3() {
+function renderScene3(){
     updateCountryOptions();
     const metric = state.metric;
     const selectedRows = countryData
-        .filter(row =>row.countryCode === state.country && row[metric] !== null)
-        .sort((a, b) => a.year - b.year);
+        .filter(function(row){return row.countryCode === state.country && row[metric] !== null;})
+        .sort(function(a, b){return a.year - b.year;});
     const selectedName = selectedRows.length > 0 ? selectedRows[0].countryName : state.country;
     const worldRows = worldData
-        .filter(row =>
-            row.year >= 2019 &&
-            row.year <= 2023 &&
-            row[metric] !== null
-        )
-        .sort((a, b) => a.year - b.year);
-    const countrySeries =normalizeRecovery(selectedRows, metric);
+        .filter(function(row){return row.year >= 2019 && row.year <= 2023 && row[metric] !== null;})
+        .sort(function(a, b){return a.year - b.year;});
+    const countrySeries = normalizeRecovery(selectedRows, metric);
     const worldSeries = normalizeRecovery(worldRows, metric);
-    if (countrySeries.length === 0 || worldSeries.length === 0){
+    if(countrySeries.length === 0 || worldSeries.length === 0){
         statusMessage
             .style("display", "block")
-            .text(
-                "Recovery data are not available for this selection."
-            );
+            .text("Recovery data are not available for this selection.");
         return;
     }
     const combinedData = [...countrySeries, ...worldSeries];
     xS
         .domain([2019, 2023])
         .range([0, innerWidth]);
-    yS.domain([
-        0,
-        Math.max( 120,d3.max( combinedData,row => row.recoveryIndex) * 1.1)
-    ]);
-    plot
-        .append("g")
-        .attr("class", "grid")
-        .call(
-            d3
-                .axisLeft(yS)
-                .ticks(6)
-                .tickSize(-innerWidth)
-                .tickFormat(() => "")
-        );
+    yS.domain([0, Math.max(120, d3.max(combinedData, function(row){return row.recoveryIndex;}) * 1.1)]);
     plot
         .append("g")
         .attr("class", "axis")
-        .attr("transform", `translate(0,${innerHeight})`)
-        .call(
-            d3
-                .axisBottom(xS)
-                .tickValues([
-                    2019,
-                    2020,
-                    2021,
-                    2022,
-                    2023
-                ])
-                .tickFormat(d3.format("d"))
-        );
+        .attr("transform", "translate(0," + innerHeight + ")")
+        .call(d3.axisBottom(xS));
     plot
         .append("g")
         .attr("class", "axis")
-        .call(
-            d3
-                .axisLeft(yS)
-                .ticks(6)
-                .tickFormat(value => `${value}%`)
-        );
+        .call(d3.axisLeft(yS));
     plot
         .append("text")
         .attr("class", "axis-label")
@@ -599,7 +499,7 @@ function renderScene3() {
         .attr("class", "axis-label")
         .attr("transform", "rotate(-90)")
         .attr("x", -innerHeight / 2)
-        .attr("y", -68)
+        .attr("y", -120)
         .attr("text-anchor", "middle")
         .text("Recovery index (2019 = 100)");
     plot
@@ -615,89 +515,89 @@ function renderScene3() {
         .attr("x", 8)
         .attr("y", yS(100) - 8)
         .text("2019 baseline = 100");
-    const recoveryLine = d3
-        .line()
-        .x(row => xS(row.year))
-        .y(row => yS(row.recoveryIndex))
-        .curve(d3.curveMonotoneX);
+    const recoveryLineGenerator = d3.line()
+        .x(function(row){return xS(row.year);})
+        .y(function(row){return yS(row.recoveryIndex);});
     plot
         .append("path")
         .datum(worldSeries)
-        .attr( "class","recovery-line world-recovery-line")
-        .attr("d", recoveryLine);
+        .attr("class", "recovery-line world-recovery-line")
+        .attr("d", recoveryLineGenerator);
     plot
         .append("path")
         .datum(countrySeries)
-        .attr("class","recovery-line country-recovery-line")
-        .attr("d", recoveryLine);
+        .attr("class", "recovery-line country-recovery-line")
+        .attr("d", recoveryLineGenerator);
     const pointData = [
-        ...worldSeries.map(row => ({
+        ...worldSeries.map(function(row){return {
             ...row,
             seriesName: "World",
             pointColor: "#7c8790"
-        })),
-        ...countrySeries.map(row => ({
+        };}),
+        ...countrySeries.map(function(row){return {
             ...row,
             seriesName: selectedName,
             pointColor: "var(--recovery)"
-        }))
+        };})
     ];
-    plot
+    const recoveryPoints = plot
         .selectAll(".recovery-point")
-        .data(pointData)
-        .join("circle")
-        .attr("class", "recovery-point")
-        .attr("cx", row => xS(row.year))
-        .attr("cy", row => yS(row.recoveryIndex))
-        .attr("r", 5)
-        .style("fill", row => row.pointColor)
-        .style("stroke", row => row.pointColor)
-        .on("mouseenter", function (event, row) {
-            d3.select(this).attr("r", 8);
-            const bounds =
-                chartWrap
-                    .node()
-                    .getBoundingClientRect();
-            tooltip
-                .html(`
-                    <strong>${row.seriesName}</strong><br>
-                    ${row.year}<br>
-                    ${formatNumber(row[metric])}<br>
-                    ${row.recoveryIndex.toFixed(1)}% of 2019
-                `)
-                .style("display", "block")
-                .style(
-                    "left",
-                    `${event.clientX - bounds.left + 14}px`
-                )
-                .style(
-                    "top",
-                    `${event.clientY - bounds.top - 24}px`
-                )
-                .attr("aria-hidden", "false");
+        .data(pointData);
+    const newRecoveryPoints = recoveryPoints
+        .enter()
+        .append("circle")
+        .attr("class", "recovery-point");
+    const allRecoveryPoints = newRecoveryPoints.merge(recoveryPoints);
+    allRecoveryPoints
+        .attr("cx", function(row){
+            return xS(row.year);
         })
-        .on("mouseleave", function () {
-            d3.select(this).attr("r", 5);
-            tooltip
-                .style("display", "none")
-                .attr("aria-hidden", "true");
-        });
-
+        .attr("cy", function(row){
+            return yS(row.recoveryIndex);
+        })
+        .attr("r", 5)
+        .style("fill", function(row){
+            return row.pointColor;
+        })
+        .style("stroke", function(row){
+            return row.pointColor;
+        })
+        .on(
+            "mouseenter",
+            function(event, row){
+                d3.select(this).attr("r", 8);
+                const bounds = chartWrap.node().getBoundingClientRect();
+                tooltip
+                    .html("<strong>" + row.seriesName + "</strong><br>" + row.year + "<br>" + formatNumber(row[metric]) + "<br>" + row.recoveryIndex.toFixed(1) + "% of 2019")
+                    .style("display", "block")
+                    .style("left", event.clientX - bounds.left + 14 + "px")
+                    .style("top", event.clientY - bounds.top - 24 + "px")
+                    .attr("aria-hidden", "false");
+            }
+        )
+        .on(
+            "mouseleave",
+            function(){
+                d3.select(this).attr("r", 5);
+                tooltip
+                    .style("display", "none")
+                    .attr("aria-hidden", "true");
+            }
+        );
+    recoveryPoints.exit().remove();
     const latestCountryPoint = countrySeries[countrySeries.length - 1];
     const placeAnnotationBelow = latestCountryPoint.recoveryIndex >= 90;
-    const annotationY = yS(latestCountryPoint.recoveryIndex) +(placeAnnotationBelow ? 28 : -14);
+    const annotationY = yS(latestCountryPoint.recoveryIndex) + (placeAnnotationBelow ? 28 : -14);
     plot
         .append("text")
         .attr("class", "recovery-annotation")
-        .attr( "x",xS(latestCountryPoint.year) - 8)
+        .attr("x", xS(latestCountryPoint.year) - 8)
         .attr("y", annotationY)
         .attr("text-anchor", "end")
-        .text(
-            `${selectedName}: ${latestCountryPoint.recoveryIndex.toFixed(1)}% of 2019`
-        );
+        .text(`${selectedName}: ${latestCountryPoint.recoveryIndex.toFixed(1)}% of 2019`);
     const legend = plot
         .append("g")
-        .attr( "transform", "translate(20,20)");
+        .attr("transform", "translate(20,20)");
     legend
         .append("line")
         .attr("x1", 0)

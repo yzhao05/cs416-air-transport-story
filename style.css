@@ -1,5 +1,5 @@
 *{
-    box-sizing : border-box;
+    box-sizing: border-box;
 }
 :root{
     --background: #f5f1e8;
@@ -42,13 +42,13 @@ h1{
     font-size: clamp(2rem, 5vw, 4rem);
     line-height: 1.05;
 }
-.subtitle {
+.subtitle{
     max-width: 760px;
     margin: 20px 0 0;
     color: var(--muted);
     font-size: 1.1rem;
 }
-.scene {
+.scene{
     max-width: 1100px;
     margin: 0 auto 48px;
     padding: 30px;
@@ -68,71 +68,57 @@ h1{
     margin: 0 0 18px;
     color: var(--muted);
 }
-#wrap {
+#wrap{
     position: relative;
     min-height: 540px;
 }
-#Smessage {
+#Smessage{
     margin: 14px 0;
     color: var(--muted);
 }
-#chart {
+#chart{
     display: block;
     width: 100%;
     height: auto;
     overflow: visible;
 }
-.axis text {
+.axis text{
     fill: var(--muted);
     font-size: 12px;
 }
 .axis path,
-.axis line {
+.axis line{
     stroke: #aeb6bc;
 }
-.grid line {
-    stroke: #dfe3e5;
-    stroke-dasharray: 3 4;
-}
-.grid path {
-    display: none;
-}
-.passenger-line {
+.passenger-line{
     fill: none;
     stroke: var(--blue);
     stroke-width: 4;
     stroke-linecap: round;
     stroke-linejoin: round;
+    pointer-events: none;
 }
-.passenger-area {
-    fill: var(--blue-light);
-    opacity: 0.32;
-}
-.data-point {
+.data-point{
     fill: var(--surface);
     stroke: var(--blue);
     stroke-width: 2;
     cursor: pointer;
 }
-.data-point:hover {
-    fill: var(--orange);
-    stroke: var(--orange);
-}
-.axis-label {
+.axis-label{
     fill: var(--muted);
     font-size: 13px;
     font-weight: 600;
 }
-.annotation-title {
+.annotation-title{
     fill: var(--text);
     font-size: 17px;
     font-weight: 700;
 }
-.annotation-detail {
+.annotation-detail{
     fill: var(--muted);
     font-size: 13px;
 }
-.tooltip {
+.tooltip{
     position: absolute;
     display: none;
     min-width: 180px;
@@ -144,7 +130,7 @@ h1{
     font-size: 0.9rem;
     pointer-events: none;
 }
-.navigation {
+.navigation{
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -153,7 +139,7 @@ h1{
     padding-top: 20px;
     border-top: 1px solid var(--border);
 }
-.navigation button {
+.navigation button{
     padding: 11px 16px;
     color: white;
     background: var(--blue);
@@ -162,32 +148,32 @@ h1{
     font-weight: 700;
     cursor: pointer;
 }
-.navigation button:disabled {
+.navigation button:disabled{
     color: #92999e;
     background: #e5e5e5;
     cursor: not-allowed;
 }
-.progress {
+.progress{
     color: var(--muted);
     font-weight: 700;
 }
-footer {
+footer{
     max-width: 1100px;
     margin: 0 auto;
     padding: 0 32px 48px;
     color: var(--muted);
     font-size: 0.85rem;
 }
-.metric-controls {
+.metric-controls{
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     margin: 6px 0 18px;
 }
-.metric-controls[hidden] {
+.metric-controls[hidden]{
     display: none;
 }
-.metric-button {
+.metric-button{
     padding: 9px 14px;
     color: var(--blue);
     background: transparent;
@@ -196,39 +182,30 @@ footer {
     font-weight: 700;
     cursor: pointer;
 }
-.metric-button:hover {
+.metric-button:hover{
     background: var(--blue-light);
 }
-.metric-button.active {
+.metric-button.active{
     color: white;
     background: var(--blue);
 }
-.shock-line {
+.shock-line{
     fill: none;
     stroke: var(--shock);
     stroke-width: 4;
     stroke-linecap: round;
-    stroke-dasharray: 10 7;
-    opacity: 0.9;
+    opacity: 1;
+    pointer-events: none;
 }
-.annotation-point {
+.annotation-point{
     fill: var(--surface);
     stroke-width: 3;
-}
-.annotation,
-.annotation-point {
     pointer-events: none;
 }
-.shock-line {
+.annotation{
     pointer-events: none;
 }
-.shock-band {
-    pointer-events: none;
-}
-.data-point {
-    pointer-events: all;
-}
-.event-legend {
+.event-legend{
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -237,35 +214,35 @@ footer {
     color: var(--muted);
     font-size: 0.9rem;
 }
-.event-legend[hidden] {
+.event-legend[hidden]{
     display: none;
 }
-.legend-heading {
+.legend-heading{
     color: var(--text);
     font-weight: 700;
 }
-.legend-item {
+.legend-item{
     display: inline-flex;
     align-items: center;
     gap: 7px;
 }
-.legend-dot {
+.legend-dot{
     display: inline-block;
     width: 11px;
     height: 11px;
     border-radius: 50%;
     flex: 0 0 auto;
 }
-.pause-dot {
+.pause-dot{
     background: var(--pause);
 }
-.shock-dot {
+.shock-dot{
     background: var(--shock);
 }
-.recovery-dot {
+.recovery-dot{
     background: var(--recovery);
 }
-.interaction-guide {
+.interaction-guide{
     display: flex;
     align-items: baseline;
     gap: 10px;
@@ -277,7 +254,7 @@ footer {
     border-radius: 0 8px 8px 0;
     font-size: 0.92rem;
 }
-.guide-label {
+.guide-label{
     color: var(--guide);
     font-size: 0.78rem;
     font-weight: 800;
@@ -285,65 +262,58 @@ footer {
     text-transform: uppercase;
     white-space: nowrap;
 }
-.explore-controls {
+.explore-controls{
     display: grid;
     grid-template-columns: repeat(2, minmax(180px, 260px));
     gap: 14px;
     margin: 8px 0 14px;
 }
-.explore-controls[hidden] {
+.explore-controls[hidden]{
     display: none;
 }
-.control-group {
+.control-group{
     display: flex;
     flex-direction: column;
     gap: 5px;
 }
-.control-group span {
+.control-group span{
     color: var(--muted);
     font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 0.05em;
     text-transform: uppercase;
 }
-.control-group span {
-    color: var(--muted);
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-}
-.control-group select:focus {
+.control-group select:focus{
     border-color: var(--guide);
     outline: 2px solid var(--guide-soft);
 }
-.world-recovery-line {
+.world-recovery-line{
     stroke: #7c8790;
     stroke-dasharray: 7 5;
 }
-.country-recovery-line {
+.country-recovery-line{
     stroke: var(--recovery);
 }
-.baseline-line {
+.baseline-line{
     stroke: #8d979e;
     stroke-width: 1.5;
     stroke-dasharray: 5 5;
 }
-.baseline-label {
+.baseline-label{
     fill: var(--muted);
     font-size: 12px;
 }
-.recovery-point {
+.recovery-point{
     cursor: pointer;
     stroke-width: 2;
 }
-.recovery-line {
+.recovery-line{
     fill: none;
     stroke-width: 4;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
-.recovery-annotation {
+.recovery-annotation{
     fill: var(--recovery);
     stroke: var(--surface);
     stroke-width: 4px;
@@ -353,34 +323,34 @@ footer {
     font-weight: 700;
     pointer-events: none;
 }
-@media (max-width: 700px) {
-    .title {
+@media(max-width:700px){
+    .title{
         padding: 32px 18px 20px;
     }
-    .scene {
+    .scene{
         margin: 0 12px 32px;
         padding: 18px;
     }
-    .navigation {
+    .navigation{
         align-items: stretch;
         flex-direction: column;
     }
-    .navigation button {
+    .navigation button{
         width: 100%;
     }
-    footer {
+    footer{
         padding: 0 18px 32px;
     }
-    .interaction-guide {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 3px;
+    .interaction-guide{
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 3px;
     }
-    .event-legend {
+    .event-legend{
         align-items: flex-start;
         flex-direction: column;
     }
-    .explore-controls {
+    .explore-controls{
         grid-template-columns: 1fr;
     }
 }
